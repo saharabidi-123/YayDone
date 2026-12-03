@@ -17,4 +17,5 @@ export const env = {
     expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   },
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:4200',
+  timezone: process.env.APP_TIMEZONE ?? 'Africa/Tunis',
 };

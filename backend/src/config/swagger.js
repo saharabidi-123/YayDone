@@ -18,6 +18,7 @@ const definition = {
   tags: [
     { name: 'Santé', description: "État de l'API" },
     { name: 'Authentification', description: 'Inscription, connexion, utilisateur courant' },
+    { name: 'Catégories', description: "Catégories libres créées par chaque utilisateur" },
     { name: 'Tâches', description: 'Tâches personnelles et tâches reçues' },
     { name: 'Projets', description: 'Projets partagés et propositions de tâches' },
   ],
