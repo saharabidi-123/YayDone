@@ -1,0 +1,47 @@
+# YayDone — lancement complet : docker compose up --build
+# Les valeurs ${VAR:-défaut} permettent de démarrer même sans fichier .env.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: yaydone-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yaydone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-yaydone}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Exécuté uniquement au premier démarrage (volume vide)
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    container_name: yaydone-api
+    environment:
+      API_PORT: 5000
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-yaydone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-yaydone}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-env-file}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+    ports:
+      - "${API_PORT:-5000}:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
