@@ -6,6 +6,7 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { swaggerSpec } from './config/swagger.js';
 import healthRoutes from './routes/health.routes.js';
+import authRoutes from './routes/auth.routes.js';
 import { notFound, errorHandler } from './middlewares/error.middleware.js';
 
 export const app = express();
@@ -21,6 +22,7 @@ app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 // --- Routes ---
 app.get('/', (req, res) => res.redirect('/api-docs'));
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 // --- Erreurs (toujours en dernier) ---
 app.use(notFound);
