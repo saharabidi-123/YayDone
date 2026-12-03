@@ -58,8 +58,17 @@ rythme. La collaboration est une **option** : un utilisateur peut créer un proj
 | F7 | Modifier une tâche. |
 | F8 | Supprimer une tâche. |
 | F9 | Cocher / décocher une tâche comme terminée. |
-| F10 | Filtrer ses tâches : à faire, terminées, toutes. |
-| F11 | Voir le compteur du jour : tâches terminées aujourd'hui / tâches du jour. |
+| F10 | Filtrer ses tâches : par statut (à faire, terminées), par priorité, par catégorie. |
+| F11 | Voir le compteur du jour : tâches terminées aujourd'hui / tâches du jour (échéance aujourd'hui ou terminées aujourd'hui). |
+
+#### Catégories
+Aucune catégorie n'est imposée : chaque utilisateur crée les siennes, pour éviter l'effet
+« il faudrait que je remplisse toutes ces cases ».
+
+| ID | Besoin |
+|---|---|
+| F17 | Créer, consulter, modifier et supprimer ses catégories (nom, couleur). |
+| F18 | Ranger une tâche dans une de ses catégories (0 ou 1 par tâche), y compris une tâche reçue d'un projet. |
 
 #### Projets (optionnel pour l'utilisateur)
 | ID | Besoin |
@@ -69,23 +78,25 @@ rythme. La collaboration est une **option** : un utilisateur peut créer un proj
 | F14 | Le destinataire voit ses propositions en attente. |
 | F15 | Le destinataire accepte (la tâche rejoint sa to-do list) ou refuse la proposition. |
 | F16 | Le propriétaire voit les tâches du projet, leur statut et le pourcentage d'avancement. |
+| F19 | Un **membre** du projet suggère une nouvelle tâche. |
+| F20 | Le propriétaire accepte la suggestion en choisissant la personne qui la réalisera (qui doit à son tour l'accepter), ou la refuse. |
 
 ### 4.2 Version 2 (si le temps le permet)
 
 | ID | Besoin |
 |---|---|
-| F17 | Catégories de tâches (travail, perso, sport, apprentissage) avec couleurs |
-| F18 | Animation « Yay ! » lorsqu'une tâche est cochée |
-| F19 | Minuteur de concentration (focus) lié à une tâche |
-| F20 | Objectif du jour personnalisable |
-| F21 | Série de jours consécutifs où l'objectif est atteint |
-| F22 | Fil d'activité récente sur la page d'un projet |
+| F21 | Animation « Yay ! » lorsqu'une tâche est cochée |
+| F22 | Minuteur de concentration (focus) lié à une tâche |
+| F23 | Objectif du jour personnalisable |
+| F24 | Série de jours consécutifs où l'objectif est atteint |
+| F25 | Fil d'activité récente sur la page d'un projet |
+| F26 | Recherche par titre, pagination des listes |
 
 ## 5. Règles de gestion
 
 | ID | Règle |
 |---|---|
-| R1 | Un utilisateur ne voit et ne modifie que **ses propres** tâches. |
+| R1 | Un utilisateur ne voit que ses propres tâches, plus les tâches des projets dont il est propriétaire. |
 | R2 | Une tâche sans projet est une **tâche personnelle**. |
 | R3 | Une tâche proposée a le statut `PROPOSED` ; elle n'apparaît dans la to-do list qu'après acceptation (statut `TODO`). |
 | R4 | Une proposition refusée passe au statut `REFUSED` ; elle reste visible par le propriétaire du projet. |
@@ -95,6 +106,18 @@ rythme. La collaboration est une **option** : un utilisateur peut créer un proj
 | R8 | L'échéance d'une nouvelle tâche ne peut pas être dans le passé. |
 | R9 | L'email d'un utilisateur est unique. |
 | R10 | Le propriétaire ne voit que l'état d'avancement des tâches (pas le temps passé). |
+| R11 | Seul le titre est obligatoire (3 à 150 caractères) ; priorité par défaut : moyenne ; description de 1000 caractères au plus. |
+| R12 | Une échéance passée est refusée à la création, mais acceptée à la modification (corriger une tâche en retard). |
+| R13 | Une tâche terminée peut être décochée : elle revient « à faire » et sa date de fin est effacée. |
+| R14 | Chaque utilisateur a ses propres catégories ; deux catégories d'un même utilisateur ne peuvent pas avoir le même nom. Supprimer une catégorie conserve ses tâches, sans catégorie. |
+| R15 | La catégorie d'une tâche appartient à la personne qui la réalise. |
+| R16 | Est **membre** d'un projet toute personne ayant au moins une tâche acceptée dans ce projet. Un membre voit le projet en lecture seule. |
+| R17 | Une suggestion (statut `SUGGESTED`) n'a pas encore de destinataire ; seul le propriétaire du projet peut l'accepter (en choisissant le destinataire) ou la refuser. L'auteur peut la retirer tant qu'elle est en attente. |
+| R18 | Le propriétaire peut se proposer une tâche à lui-même : elle est alors acceptée directement. |
+| R19 | Proposer une tâche à un email sans compte renvoie une erreur « utilisateur introuvable ». |
+| R20 | Sur une tâche de projet, le propriétaire modifie le contenu ; le destinataire seul change le statut et la catégorie. |
+| R21 | L'avancement d'un projet = tâches terminées / tâches acceptées (à faire + terminées). |
+| R22 | Une ressource à laquelle l'utilisateur n'a pas accès est signalée comme introuvable (404), pour ne pas révéler son existence ; 403 est réservé aux actions interdites sur une ressource visible. |
 
 ## 6. Besoins non fonctionnels
 
