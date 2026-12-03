@@ -32,6 +32,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-me-in-env-file}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Tunis}
     ports:
       - "${API_PORT:-5000}:5000"
     depends_on:
