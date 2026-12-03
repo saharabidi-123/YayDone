@@ -1,0 +1,8 @@
+# Fins de ligne LF pour tous les fichiers texte (indispensable pour les
+# scripts exécutés dans les conteneurs Docker Linux).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pptx binary
