@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     created_by   INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- qui a créé
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    CONSTRAINT chk_tasks_assignee CHECK (status = 'SUGGESTED' OR user_id IS NOT NULL)
+    -- Seule une suggestion (en attente ou refusée) peut ne pas avoir de destinataire
+    CONSTRAINT chk_tasks_assignee CHECK (status IN ('SUGGESTED', 'REFUSED') OR user_id IS NOT NULL)
 );
 
 CREATE INDEX IF NOT EXISTS idx_tasks_user     ON tasks(user_id);

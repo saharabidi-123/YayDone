@@ -1,29 +1,11 @@
 import * as taskService from '../services/task.service.js';
-import { validate, rules, parseId, optionalText } from '../utils/validate.js';
-import { today } from '../utils/dates.js';
+import { validate, rules, parseId } from '../utils/validate.js';
+import { PRIORITIES, taskContentSchema, toTaskData } from '../validators/task.validator.js';
 
-const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
-
-/** Règles communes à la création et à la modification. */
+/** Contenu d'une tâche + catégorie (pour les tâches personnelles). */
 const taskSchema = (isCreation) => ({
-  title: [rules.required('Le titre'), rules.minLength('Le titre', 3), rules.maxLength('Le titre', 150)],
-  description: [rules.maxLength('La description', 1000)],
-  priority: [rules.oneOf('La priorité', PRIORITIES)],
-  // Échéance dans le passé : interdite à la création, permise à la modification
-  // (pour pouvoir corriger une tâche déjà en retard).
-  dueDate: isCreation
-    ? [rules.date("L'échéance"), rules.notPast("L'échéance", today())]
-    : [rules.date("L'échéance")],
+  ...taskContentSchema(isCreation),
   categoryId: [rules.positiveInt('La catégorie')],
-});
-
-/** Nettoie le corps de la requête : valeurs par défaut et champs vides → null. */
-const toTaskData = (body) => ({
-  title: body.title.trim(),
-  description: optionalText(body.description),
-  priority: body.priority ?? 'MEDIUM',
-  dueDate: optionalText(body.dueDate),
-  categoryId: body.categoryId ? Number(body.categoryId) : null,
 });
 
 const idOf = (req) => parseId(req.params.id, 'Tâche introuvable');
