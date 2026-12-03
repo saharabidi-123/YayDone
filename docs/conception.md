@@ -27,9 +27,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    R[routes<br/>URL + Swagger] --> M[middlewares<br/>auth JWT, validation]
-    M --> C[controllers<br/>HTTP : req / res]
-    C --> S[services<br/>règles métier]
+    R[routes<br/>URL + Swagger] --> M[middlewares<br/>auth JWT]
+    M --> C[controllers<br/>validation, codes HTTP]
+    C --> S[services<br/>règles métier, droits]
     S --> DB[db<br/>requêtes SQL]
 ```
 
@@ -37,9 +37,9 @@ flowchart LR
 
 ```
 src/app/
-├── core/        services (auth, tasks, projects), guards, interceptors, modèles
+├── core/        services (auth, tasks, categories, projects), guards, interceptors, modèles
 ├── shared/      composants réutilisables (task-card…), pipes, validateurs
-└── features/    pages : auth, tasks, proposals, projects
+└── features/    pages : auth, tasks, categories, proposals, projects
 ```
 
 ---
@@ -51,21 +51,27 @@ flowchart LR
     V((Visiteur))
     U((Utilisateur))
     P((Propriétaire<br/>de projet))
+    M((Membre<br/>de projet))
     D((Destinataire))
 
     P -.->|est un| U
+    M -.->|est un| U
     D -.->|est un| U
 
     subgraph YayDone
         UC1([S'inscrire])
         UC2([Se connecter])
         UC3([Gérer ses tâches<br/>CRUD])
-        UC4([Cocher une tâche])
+        UC4([Cocher / décocher<br/>une tâche])
         UC5([Filtrer ses tâches])
         UC6([Voir le compteur du jour])
+        UC12([Gérer ses catégories<br/>CRUD])
+        UC13([Classer une tâche<br/>dans une catégorie])
         UC7([Gérer ses projets<br/>CRUD])
         UC8([Proposer une tâche])
         UC9([Suivre l'avancement<br/>d'un projet])
+        UC14([Accepter / refuser<br/>une suggestion])
+        UC15([Suggérer une tâche])
         UC10([Accepter / refuser<br/>une proposition])
         UC11([Se déconnecter])
     end
@@ -76,10 +82,15 @@ flowchart LR
     U --> UC4
     U --> UC5
     U --> UC6
+    U --> UC12
+    U --> UC13
     U --> UC7
     U --> UC11
     P --> UC8
     P --> UC9
+    P --> UC14
+    M --> UC15
+    M --> UC9
     D --> UC10
 ```
 
@@ -94,6 +105,13 @@ classDiagram
         +string name
         +string email
         -string passwordHash
+        +Date createdAt
+    }
+
+    class Category {
+        +int id
+        +string name
+        +string color
         +Date createdAt
     }
 
@@ -128,16 +146,19 @@ classDiagram
 
     class TaskStatus {
         <<enumeration>>
+        SUGGESTED
         PROPOSED
         TODO
         DONE
         REFUSED
     }
 
+    User "1" --> "0..*" Category : crée
     User "1" --> "0..*" Project : possède
-    User "1" --> "0..*" Task : réalise
+    User "0..1" --> "0..*" Task : réalise
     User "1" --> "0..*" Task : crée
     Project "0..1" o-- "0..*" Task : contient
+    Category "0..1" --> "0..*" Task : classe
     Task --> Priority
     Task --> TaskStatus
 ```
@@ -145,6 +166,7 @@ classDiagram
 - `isPersonal()` : vrai si la tâche n'appartient à aucun projet.
 - `progress()` : pourcentage de tâches `DONE` parmi les tâches acceptées du projet
   (`TODO` + `DONE`).
+- Une tâche `SUGGESTED` n'a pas encore de personne qui la réalise (`0..1`).
 
 ---
 
@@ -153,7 +175,11 @@ classDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> TODO : tâche personnelle créée
-    [*] --> PROPOSED : tâche proposée dans un projet
+    [*] --> PROPOSED : le propriétaire propose une tâche
+    [*] --> TODO : le propriétaire se l'attribue
+    [*] --> SUGGESTED : un membre suggère une tâche
+    SUGGESTED --> PROPOSED : le propriétaire accepte<br/>et choisit le destinataire
+    SUGGESTED --> REFUSED : le propriétaire refuse
     PROPOSED --> TODO : le destinataire accepte
     PROPOSED --> REFUSED : le destinataire refuse
     TODO --> DONE : cochée
@@ -163,7 +189,9 @@ stateDiagram-v2
 
 ---
 
-## 5. Scénario : proposer une tâche
+## 5. Scénarios
+
+### 5.1 Proposer une tâche
 
 ```mermaid
 sequenceDiagram
@@ -191,22 +219,53 @@ sequenceDiagram
     P->>F: Ouvre la page du projet → avancement mis à jour
 ```
 
+### 5.2 Suggérer une tâche (membre → propriétaire → destinataire)
+
+```mermaid
+sequenceDiagram
+    actor M as Membre
+    participant A as API
+    actor P as Propriétaire
+    actor S as Destinataire
+
+    M->>A: POST /api/projects/{id}/suggestions
+    A-->>M: 201 — tâche SUGGESTED (sans destinataire)
+    P->>A: GET /api/projects/{id} (voit les suggestions)
+    alt Le propriétaire accepte
+        P->>A: POST /api/projects/{id}/suggestions/{taskId}/approve { email de S }
+        A-->>P: 200 — tâche PROPOSED pour S (TODO si S = P)
+        S->>A: PATCH /api/tasks/{id}/status { TODO }
+    else Le propriétaire refuse
+        P->>A: POST /api/projects/{id}/suggestions/{taskId}/reject
+        A-->>P: 200 — tâche REFUSED
+    end
+```
+
 ---
 
 ## 6. Modèle de la base de données
 
 ```mermaid
 erDiagram
+    USERS ||--o{ CATEGORIES : "user_id"
     USERS ||--o{ PROJECTS : "owner_id"
-    USERS ||--o{ TASKS : "user_id (réalise)"
+    USERS |o--o{ TASKS : "user_id (réalise)"
     USERS ||--o{ TASKS : "created_by (crée)"
     PROJECTS |o--o{ TASKS : "project_id"
+    CATEGORIES |o--o{ TASKS : "category_id"
 
     USERS {
         serial id PK
         varchar name
         varchar email UK
         varchar password_hash
+        timestamptz created_at
+    }
+    CATEGORIES {
+        serial id PK
+        varchar name "unique par utilisateur"
+        varchar color "#RRGGBB"
+        int user_id FK
         timestamptz created_at
     }
     PROJECTS {
@@ -223,10 +282,11 @@ erDiagram
         text description
         varchar priority "LOW | MEDIUM | HIGH"
         date due_date
-        varchar status "PROPOSED | TODO | DONE | REFUSED"
+        varchar status "SUGGESTED | PROPOSED | TODO | DONE | REFUSED"
         timestamptz completed_at
-        int user_id FK
+        int user_id FK "NULL si SUGGESTED"
         int project_id FK "NULL = personnelle"
+        int category_id FK
         int created_by FK
         timestamptz created_at
         timestamptz updated_at
@@ -236,43 +296,59 @@ erDiagram
 | Contrainte | Effet |
 |---|---|
 | `users.email UNIQUE` | Règle R9 |
+| Index unique `(user_id, LOWER(name))` sur `categories` | Règle R14 : pas deux catégories du même nom |
 | `projects.owner_id → users ON DELETE CASCADE` | Supprimer un compte supprime ses projets |
 | `tasks.project_id → projects ON DELETE CASCADE` | Règle R6 |
-| `CHECK (priority IN (...))`, `CHECK (status IN (...))` | Valeurs autorisées uniquement |
+| `tasks.category_id → categories ON DELETE SET NULL` | Règle R14 : les tâches restent, sans catégorie |
+| `CHECK (status = 'SUGGESTED' OR user_id IS NOT NULL)` | Seule une suggestion peut ne pas avoir de destinataire |
+| `CHECK` sur `priority`, `status`, `color` | Valeurs autorisées uniquement |
 
 ---
 
 ## 7. Endpoints de l'API
 
-Toutes les routes sauf `/api/auth/*` exigent l'en-tête `Authorization: Bearer <token>`.
+Toutes les routes sauf `/api/auth/register`, `/api/auth/login` et `/api/health` exigent
+l'en-tête `Authorization: Bearer <token>`.
 
 | Méthode | URL | Description | Réponses |
 |---|---|---|---|
+| GET | `/api/health` | État de l'API et de la base | 200, 500 |
 | POST | `/api/auth/register` | Créer un compte | 201, 400, 409 |
 | POST | `/api/auth/login` | Se connecter, renvoie un JWT | 200, 400, 401 |
-| GET | `/api/auth/me` | Utilisateur connecté | 200, 401 |
-| GET | `/api/tasks?status=` | Mes tâches (hors propositions), filtre facultatif | 200, 401 |
+| GET | `/api/auth/me` | Utilisateur connecté | 200, 401, 404 |
+| GET | `/api/categories` | Mes catégories (avec nombre de tâches) | 200, 401 |
+| GET | `/api/categories/{id}` | Détail d'une catégorie | 200, 401, 404 |
+| POST | `/api/categories` | Créer une catégorie | 201, 400, 401, 409 |
+| PUT | `/api/categories/{id}` | Modifier une catégorie | 200, 400, 401, 404, 409 |
+| DELETE | `/api/categories/{id}` | Supprimer une catégorie | 204, 401, 404 |
+| GET | `/api/tasks?status=&priority=&categoryId=` | Ma to-do list (TODO et DONE) | 200, 400, 401 |
 | GET | `/api/tasks/proposals` | Mes propositions en attente | 200, 401 |
 | GET | `/api/tasks/{id}` | Détail d'une tâche | 200, 401, 404 |
 | POST | `/api/tasks` | Créer une tâche personnelle | 201, 400, 401 |
 | PUT | `/api/tasks/{id}` | Modifier une tâche | 200, 400, 401, 403, 404 |
 | PATCH | `/api/tasks/{id}/status` | Accepter / refuser / cocher / décocher | 200, 400, 401, 403, 404 |
+| PATCH | `/api/tasks/{id}/category` | Classer une tâche dans une de mes catégories | 200, 400, 401, 403, 404 |
 | DELETE | `/api/tasks/{id}` | Supprimer une tâche | 204, 401, 403, 404 |
-| GET | `/api/projects` | Mes projets | 200, 401 |
-| GET | `/api/projects/{id}` | Détail d'un projet, ses tâches et son avancement | 200, 401, 403, 404 |
+| GET | `/api/projects` | Mes projets (propriétaire ou membre) | 200, 401 |
+| GET | `/api/projects/{id}` | Détail, tâches, suggestions et avancement | 200, 401, 404 |
 | POST | `/api/projects` | Créer un projet | 201, 400, 401 |
 | PUT | `/api/projects/{id}` | Modifier un projet | 200, 400, 401, 403, 404 |
-| DELETE | `/api/projects/{id}` | Supprimer un projet | 204, 401, 403, 404 |
+| DELETE | `/api/projects/{id}` | Supprimer un projet et ses tâches | 204, 401, 403, 404 |
 | POST | `/api/projects/{id}/tasks` | Proposer une tâche à un utilisateur (par email) | 201, 400, 401, 403, 404 |
+| POST | `/api/projects/{id}/suggestions` | Suggérer une tâche (membre) | 201, 400, 401, 404 |
+| POST | `/api/projects/{id}/suggestions/{taskId}/approve` | Accepter une suggestion et choisir le destinataire | 200, 400, 401, 403, 404 |
+| POST | `/api/projects/{id}/suggestions/{taskId}/reject` | Refuser une suggestion | 200, 401, 403, 404 |
 
 ### Droits sur une tâche
 
 | Action | Tâche personnelle | Tâche de projet |
 |---|---|---|
-| Voir | destinataire | destinataire, propriétaire du projet |
-| Modifier / supprimer | destinataire | propriétaire du projet (créateur) |
+| Voir | celui qui la réalise | celui qui la réalise, propriétaire du projet, auteur d'une suggestion |
+| Modifier le contenu | celui qui la réalise | propriétaire du projet |
+| Supprimer | celui qui la réalise | propriétaire du projet ; auteur d'une suggestion en attente |
 | Accepter / refuser | — | destinataire, si `PROPOSED` |
-| Cocher / décocher | destinataire | destinataire, si `TODO` ou `DONE` |
+| Cocher / décocher | celui qui la réalise | destinataire, si `TODO` ou `DONE` |
+| Choisir la catégorie | celui qui la réalise | destinataire, si `TODO` ou `DONE` |
 
 ---
 
@@ -280,13 +356,13 @@ Toutes les routes sauf `/api/auth/*` exigent l'en-tête `Authorization: Bearer <
 
 | Exigence | Réalisation prévue |
 |---|---|
-| Composants `@Input` / `@Output` | `task-card` (entrée : tâche ; sorties : `toggle`, `delete`, `accept`, `refuse`), `task-form`, `project-card` |
+| Composants `@Input` / `@Output` | `task-card` (entrée : tâche ; sorties : `toggle`, `delete`, `accept`, `refuse`), `task-form`, `category-badge`, `project-card` |
 | Directives structurelles | `@for` sur les listes, `@if` pour états vides, chargement, filtres |
 | Pipe personnalisé | `echeance` : « aujourd'hui », « demain », « en retard de 2 j » |
-| Services + DI | `AuthService`, `TaskService`, `ProjectService` injectés avec `inject()` |
+| Services + DI | `AuthService`, `TaskService`, `CategoryService`, `ProjectService` injectés avec `inject()` |
 | Routage + paramètres | `/taches/:id`, `/taches/:id/modifier`, `/projets/:id` |
-| Formulaires réactifs + validateur personnalisé | `futureDateValidator` (R8), `passwordMatchValidator` |
-| HttpClient (CRUD) | Tâches et projets |
+| Formulaires réactifs + validateur personnalisé | `futureDateValidator` (R12), `passwordMatchValidator` |
+| HttpClient (CRUD) | Tâches, catégories et projets |
 | Signals | État des listes dans les services, `computed()` : filtres, compteur du jour, avancement |
 | Tests | `TaskService` (HTTP simulé), composant `task-card`, pipe `echeance` |
 | Guards (bonus) | `authGuard` (pages privées), `guestGuard` (connexion / inscription), `projectOwnerGuard` (`/projets/:id/modifier`) |
