@@ -5,9 +5,9 @@ import { validate, rules } from '../utils/validate.js';
 
 export async function register(req, res) {
   validate(req.body, {
-    name: [rules.required('Le nom'), rules.minLength('Le nom', 2), rules.maxLength('Le nom', 100)],
-    email: [rules.required("L'email"), rules.email("L'email"), rules.maxLength("L'email", 255)],
-    password: [rules.required('Le mot de passe'), rules.minLength('Le mot de passe', 8)],
+    name: [rules.required('Name'), rules.minLength('Name', 2), rules.maxLength('Name', 100)],
+    email: [rules.required('Email'), rules.email('Email'), rules.maxLength('Email', 255)],
+    password: [rules.required('Password'), rules.minLength('Password', 8)],
   });
   const result = await authService.register(req.body);
   res.status(201).json(result);
@@ -15,8 +15,8 @@ export async function register(req, res) {
 
 export async function login(req, res) {
   validate(req.body, {
-    email: [rules.required("L'email"), rules.email("L'email")],
-    password: [rules.required('Le mot de passe')],
+    email: [rules.required('Email'), rules.email('Email')],
+    password: [rules.required('Password')],
   });
   const result = await authService.login(req.body);
   res.json(result);

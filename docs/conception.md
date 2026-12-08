@@ -354,16 +354,16 @@ l'en-tête `Authorization: Bearer <token>`.
 
 ## 8. Correspondance avec les exigences Angular
 
-| Exigence | Réalisation prévue |
+| Exigence | Réalisation |
 |---|---|
-| Composants `@Input` / `@Output` | `task-card` (entrée : tâche ; sorties : `toggle`, `delete`, `accept`, `refuse`), `task-form`, `category-badge`, `project-card` |
+| Composants `@Input` / `@Output` | `task-card` (entrées : `task`, `mode`, `pinned`… ; sorties : `toggle`, `remove`, `pin`, `accept`, `decline`), `cat` (`mood`, `size`), `progress-ring`, `empty-state` |
 | Directives structurelles | `@for` sur les listes, `@if` pour états vides, chargement, filtres |
-| Pipe personnalisé | `echeance` : « aujourd'hui », « demain », « en retard de 2 j » |
+| Pipe personnalisé | `dueLabel` : « Today », « Tomorrow », « In 3 days », « 2 days late » |
 | Services + DI | `AuthService`, `TaskService`, `CategoryService`, `ProjectService` injectés avec `inject()` |
-| Routage + paramètres | `/taches/:id`, `/taches/:id/modifier`, `/projets/:id` |
-| Formulaires réactifs + validateur personnalisé | `futureDateValidator` (R12), `passwordMatchValidator` |
+| Routage + paramètres | `/tasks/:id`, `/tasks/:id/edit`, `/projects/:id`, `/projects/:id/edit` (paramètre reçu dans un `input()`), pages chargées en lazy loading |
+| Formulaires réactifs + validateur personnalisé | `futureDateValidator` (R12), `matchFieldsValidator` (confirmation du mot de passe), `notBlankValidator` |
 | HttpClient (CRUD) | Tâches, catégories et projets |
 | Signals | État des listes dans les services, `computed()` : filtres, compteur du jour, avancement |
-| Tests | `TaskService` (HTTP simulé), composant `task-card`, pipe `echeance` |
-| Guards (bonus) | `authGuard` (pages privées), `guestGuard` (connexion / inscription), `projectOwnerGuard` (`/projets/:id/modifier`) |
+| Tests | Vitest : `TaskService` (HTTP simulé), composant `task-card`, pipe `dueLabel`, validateurs |
+| Guards (bonus) | `authGuard` (pages privées), `guestGuard` (connexion / inscription), `projectOwnerGuard` (`/projects/:id/edit`) |
 | Interceptors (bonus) | `authInterceptor` (token), `errorInterceptor` (401 → connexion, messages d'erreur) |

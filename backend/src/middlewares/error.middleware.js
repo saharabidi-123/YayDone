@@ -2,7 +2,7 @@ import { HttpError } from '../utils/http-error.js';
 
 /** Route inconnue → 404 au format JSON. */
 export function notFound(req, res) {
-  res.status(404).json({ message: `Route introuvable : ${req.method} ${req.originalUrl}` });
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 }
 
 /**
@@ -18,14 +18,14 @@ export function errorHandler(err, req, res, next) {
 
   // JSON mal formé dans le corps de la requête
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ message: 'Corps de requête JSON invalide' });
+    return res.status(400).json({ message: 'Invalid JSON body' });
   }
 
   // Violation de contrainte d'unicité PostgreSQL (ex. email déjà utilisé)
   if (err.code === '23505') {
-    return res.status(409).json({ message: 'Cette ressource existe déjà' });
+    return res.status(409).json({ message: 'This resource already exists' });
   }
 
   console.error(err);
-  res.status(500).json({ message: 'Erreur interne du serveur' });
+  res.status(500).json({ message: 'Internal server error' });
 }

@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Teamwork, the gentle way</p>
+      <h1>Projects</h1>
+      <p class="muted">Totally optional. Invite people by proposing tasks — they choose to accept.</p>
+    </div>
+    <a routerLink="/projects/new" class="btn btn-primary">+ New project</a>
+  </header>
+
+  <ng-template #card let-p>
+    <a class="project card" [routerLink]="['/projects', p.id]">
+      <div class="top">
+        <h3>{{ p.name }}</h3>
+        @if (p.isOwner) {
+          <span class="chip" style="--chip-bg: var(--butter)">👑 Owner</span>
+        } @else {
+          <span class="chip" style="--chip-bg: var(--sky)">by {{ p.ownerName }}</span>
+        }
+      </div>
+      @if (p.description) {
+        <p class="desc">{{ p.description }}</p>
+      }
+      <div class="bar" role="progressbar" [attr.aria-valuenow]="p.progress" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="p.progress"></span>
+      </div>
+      <div class="stats">
+        <span><strong>{{ p.doneCount }}</strong>/{{ p.acceptedCount }} done</span>
+        @if (p.isOwner && p.pendingProposalCount) {
+          <span>📨 {{ p.pendingProposalCount }} waiting</span>
+        }
+        @if (p.isOwner && p.pendingSuggestionCount) {
+          <span class="new">💡 {{ p.pendingSuggestionCount }} idea(s)</span>
+        }
+      </div>
+    </a>
+  </ng-template>
+
+  @if (projectService.loading() && projectService.projects().length === 0) {
+    <p class="loading">Loading projects…</p>
+  } @else if (projectService.projects().length === 0) {
+    <yd-empty-state
+      mood="curious"
+      title="No projects yet"
+      message="Working with friends or classmates? Start a project and propose tasks by email."
+    >
+      <a routerLink="/projects/new" class="btn btn-primary">+ New project</a>
+    </yd-empty-state>
+  } @else {
+    @if (owned().length) {
+      <h2 class="section-title">My projects <span class="count">{{ owned().length }}</span></h2>
+      <div class="grid">
+        @for (p of owned(); track p.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
+        }
+      </div>
+    }
+    @if (joined().length) {
+      <h2 class="section-title">I'm helping on <span class="count">{{ joined().length }}</span></h2>
+      <div class="grid">
+        @for (p of joined(); track p.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
+        }
+      </div>
+    }
+  }
+</div>

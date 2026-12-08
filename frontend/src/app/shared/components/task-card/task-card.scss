@@ -1,0 +1,234 @@
+:host {
+  display: block;
+}
+
+.task {
+  --priority: var(--priority-medium);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition:
+    transform var(--duration) var(--ease-bounce),
+    box-shadow var(--duration),
+    opacity 300ms;
+
+  // Petite bande de couleur à gauche selon la priorité
+  &::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 14px;
+    bottom: 14px;
+    width: 5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--priority);
+  }
+
+  &:hover {
+    transform: translate(-2px, -2px) rotate(-0.3deg);
+    box-shadow: var(--shadow);
+  }
+
+  &[data-priority='HIGH'] {
+    --priority: var(--priority-high);
+  }
+  &[data-priority='LOW'] {
+    --priority: var(--priority-low);
+  }
+}
+
+.task--pinned {
+  background: #fff8dd;
+}
+
+.task--done {
+  background: #f6f1e7;
+
+  .title {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--ink-faint);
+  }
+  .meta {
+    opacity: 0.6;
+  }
+}
+
+/* --- case à cocher ronde */
+.check {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: var(--border);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 200ms,
+    transform 200ms var(--ease-bounce);
+
+  svg {
+    width: 18px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 250ms var(--ease-out);
+  }
+
+  &:hover {
+    background: var(--mint);
+    transform: scale(1.08);
+  }
+}
+
+.check--on {
+  background: var(--green);
+  animation: pop 380ms var(--ease-bounce);
+
+  svg {
+    stroke-dashoffset: 0;
+    stroke: #fff;
+  }
+}
+
+.priority-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: var(--border);
+  background: var(--priority);
+}
+
+/* --- contenu */
+.body {
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  font-weight: 700;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--coral);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.chip-priority .dot {
+  --dot: var(--priority);
+  width: 0.6rem;
+  height: 0.6rem;
+}
+
+.due {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.due--late {
+  color: var(--coral-dark);
+}
+
+.project {
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.from {
+  color: var(--ink-soft);
+}
+
+/* --- actions */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--duration);
+
+  &:hover {
+    border-color: var(--line);
+    background: var(--butter);
+    color: var(--ink);
+  }
+}
+
+.icon-btn--danger:hover {
+  background: var(--pink);
+}
+
+.star {
+  font-size: 1.15rem;
+  color: var(--line-soft);
+  -webkit-text-stroke: 1px var(--ink-faint);
+}
+.star--on {
+  color: var(--butter);
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .task {
+    grid-template-columns: auto 1fr;
+  }
+  .actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

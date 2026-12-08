@@ -1,0 +1,27 @@
+<div class="toasts" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast toast--' + toast.kind" role="status">
+      @if (toast.confetti) {
+        <div class="confetti" aria-hidden="true">
+          @for (c of confetti; track $index) {
+            <span
+              [style.--x.px]="c.x"
+              [style.--y.px]="c.y"
+              [style.--r.deg]="c.rotate"
+              [style.background]="c.color"
+              [style.animation-delay.ms]="c.delay"
+            ></span>
+          }
+        </div>
+      }
+      <yd-cat [mood]="toast.mood" [size]="58" />
+      <div class="text">
+        <strong>{{ toast.title }}</strong>
+        @if (toast.message) {
+          <span>{{ toast.message }}</span>
+        }
+      </div>
+      <button type="button" class="close" aria-label="Dismiss" (click)="toastService.dismiss(toast.id)">×</button>
+    </div>
+  }
+</div>

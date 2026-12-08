@@ -13,7 +13,7 @@ const SELECT_CATEGORY = `
 
 /** Transforme l'erreur d'unicité PostgreSQL en message clair. */
 function handleDuplicate(err) {
-  if (err.code === '23505') throw new HttpError(409, 'Vous avez déjà une catégorie avec ce nom');
+  if (err.code === '23505') throw new HttpError(409, 'You already have a category with this name');
   throw err;
 }
 
@@ -31,7 +31,7 @@ export async function getCategory(id, userId) {
     userId,
   ]);
   // Catégorie d'un autre utilisateur → 404 : on ne révèle pas son existence.
-  if (!rows[0]) throw new HttpError(404, 'Catégorie introuvable');
+  if (!rows[0]) throw new HttpError(404, 'Category not found');
   return rows[0];
 }
 
@@ -71,5 +71,5 @@ export async function deleteCategory(id, userId) {
 export async function assertCategoryOwned(categoryId, userId) {
   if (categoryId == null) return;
   const { rowCount } = await query('SELECT 1 FROM categories WHERE id = $1 AND user_id = $2', [categoryId, userId]);
-  if (rowCount === 0) throw new HttpError(400, 'Données invalides', ['Catégorie inconnue']);
+  if (rowCount === 0) throw new HttpError(400, 'Invalid data', ['Unknown category']);
 }

@@ -1,0 +1,57 @@
+@use '../../shared/styles/page';
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 0.3rem;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  padding: 0.45rem 1rem;
+  font: 700 0.95rem var(--font-body);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all var(--duration);
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.tab--active {
+  background: var(--butter);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.tab-count {
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  .select {
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}

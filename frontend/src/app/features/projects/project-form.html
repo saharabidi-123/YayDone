@@ -1,0 +1,49 @@
+<div class="page narrow">
+  <a class="back" [routerLink]="isEdit() ? ['/projects', id()] : '/projects'">← Back</a>
+
+  <div class="layout">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="eyebrow">{{ isEdit() ? 'Edit project' : 'New project' }}</p>
+      <h1>{{ isEdit() ? 'Rename & refresh' : 'Start something together' }}</h1>
+
+      @if (serverError()) {
+        <div class="form-error" role="alert">{{ serverError() }}</div>
+      }
+
+      <div class="field">
+        <label for="p-name">Name</label>
+        <input id="p-name" class="input" formControlName="name" placeholder="Club website, Group assignment…" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="error">
+            @if (form.controls.name.hasError('required') || form.controls.name.hasError('blank')) { A name is required }
+            @else if (form.controls.name.hasError('minlength')) { At least 3 characters }
+            @else { At most 100 characters }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="p-desc">Description <span class="muted">(optional)</span></label>
+        <textarea id="p-desc" class="textarea" formControlName="description" placeholder="What is it about?"></textarea>
+        @if (form.controls.description.hasError('maxlength')) {
+          <span class="error">At most 1000 characters</span>
+        }
+      </div>
+
+      <div class="buttons">
+        <button type="submit" class="btn btn-primary btn-lg" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create project' }}
+        </button>
+        <a [routerLink]="isEdit() ? ['/projects', id()] : '/projects'" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="side">
+      <yd-cat mood="curious" [size]="140" />
+      <p class="tip">
+        <strong>How it works:</strong> you propose tasks by email, people accept them into their own list.
+        Members can suggest ideas too. 💡
+      </p>
+    </aside>
+  </div>
+</div>

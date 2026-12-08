@@ -1,0 +1,132 @@
+@use '../../shared/styles/page';
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.form h1 {
+  font-size: 2rem;
+}
+
+.input-big {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 1.1rem;
+
+  legend {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+  }
+}
+
+.priorities {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.priority {
+  --p: var(--priority-medium);
+  cursor: pointer;
+
+  &[data-priority='HIGH'] {
+    --p: var(--priority-high);
+  }
+  &[data-priority='LOW'] {
+    --p: var(--priority-low);
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .priority-box {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    padding: 0.7rem 0.5rem;
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    transition: all var(--duration) var(--ease-bounce);
+  }
+
+  .dot {
+    --dot: var(--p);
+  }
+
+  small {
+    color: var(--ink-soft);
+  }
+
+  input:checked + .priority-box {
+    background: var(--p);
+    box-shadow: var(--shadow-sm);
+    transform: translate(-2px, -2px);
+  }
+  input:focus-visible + .priority-box {
+    outline: 3px solid var(--coral);
+    outline-offset: 2px;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  .hint {
+    font-weight: 600;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.side {
+  position: sticky;
+  top: 2rem;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.tip {
+  padding: 1rem;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--lavender);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.9rem;
+  transform: rotate(2deg);
+}
+
+.narrow {
+  max-width: 860px;
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

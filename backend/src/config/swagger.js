@@ -30,8 +30,8 @@ const definition = {
       Error: {
         type: 'object',
         properties: {
-          message: { type: 'string', example: 'Tâche introuvable' },
-          details: { type: 'array', items: { type: 'string' }, example: ['title est obligatoire'] },
+          message: { type: 'string', example: 'Task not found' },
+          details: { type: 'array', items: { type: 'string' }, example: ['Title is required'] },
         },
       },
     },

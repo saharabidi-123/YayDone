@@ -17,21 +17,21 @@ function isRealDate(value) {
 }
 
 export const rules = {
-  required: (label) => (v) => (isEmpty(v) || String(v).trim() === '' ? `${label} est obligatoire` : null),
+  required: (label) => (v) => (isEmpty(v) || String(v).trim() === '' ? `${label} is required` : null),
   minLength: (label, min) => (v) =>
-    !isEmpty(v) && String(v).trim().length < min ? `${label} doit contenir au moins ${min} caractères` : null,
+    !isEmpty(v) && String(v).trim().length < min ? `${label} must be at least ${min} characters` : null,
   maxLength: (label, max) => (v) =>
-    !isEmpty(v) && String(v).length > max ? `${label} ne doit pas dépasser ${max} caractères` : null,
-  email: (label) => (v) => (!isEmpty(v) && !EMAIL_REGEX.test(String(v)) ? `${label} n'est pas un email valide` : null),
+    !isEmpty(v) && String(v).length > max ? `${label} must be at most ${max} characters` : null,
+  email: (label) => (v) => (!isEmpty(v) && !EMAIL_REGEX.test(String(v)) ? `${label} is not a valid email` : null),
   oneOf: (label, values) => (v) =>
-    !isEmpty(v) && !values.includes(v) ? `${label} doit valoir : ${values.join(', ')}` : null,
-  date: (label) => (v) => (!isEmpty(v) && !isRealDate(String(v)) ? `${label} doit être une date valide (AAAA-MM-JJ)` : null),
+    !isEmpty(v) && !values.includes(v) ? `${label} must be one of: ${values.join(', ')}` : null,
+  date: (label) => (v) => (!isEmpty(v) && !isRealDate(String(v)) ? `${label} must be a valid date (YYYY-MM-DD)` : null),
   notPast: (label, today) => (v) =>
-    !isEmpty(v) && isRealDate(String(v)) && String(v) < today ? `${label} ne peut pas être dans le passé` : null,
+    !isEmpty(v) && isRealDate(String(v)) && String(v) < today ? `${label} cannot be in the past` : null,
   hexColor: (label) => (v) =>
-    !isEmpty(v) && !HEX_COLOR_REGEX.test(String(v)) ? `${label} doit être une couleur au format #RRGGBB` : null,
+    !isEmpty(v) && !HEX_COLOR_REGEX.test(String(v)) ? `${label} must be a #RRGGBB color` : null,
   positiveInt: (label) => (v) =>
-    !isEmpty(v) && !(Number.isInteger(Number(v)) && Number(v) > 0) ? `${label} doit être un identifiant valide` : null,
+    !isEmpty(v) && !(Number.isInteger(Number(v)) && Number(v) > 0) ? `${label} must be a valid id` : null,
 };
 
 /**
@@ -49,11 +49,11 @@ export function validate(data, schema) {
       }
     }
   }
-  if (errors.length) throw new HttpError(400, 'Données invalides', errors);
+  if (errors.length) throw new HttpError(400, 'Invalid data', errors);
 }
 
 /** Convertit un paramètre d'URL en identifiant ; un id invalide donne 404 (ressource introuvable). */
-export function parseId(value, message = 'Ressource introuvable') {
+export function parseId(value, message = 'Resource not found') {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(404, message);
   return id;

@@ -44,7 +44,7 @@ function withProgress(project, userId) {
 async function getAccess(projectId, userId) {
   const { rows } = await query(`${SELECT_PROJECT} WHERE p.id = $1 GROUP BY p.id, owner.name`, [projectId]);
   const project = rows[0];
-  if (!project) throw new HttpError(404, 'Projet introuvable');
+  if (!project) throw new HttpError(404, 'Project not found');
 
   const isOwner = project.ownerId === userId;
   if (!isOwner) {
@@ -52,7 +52,7 @@ async function getAccess(projectId, userId) {
       "SELECT 1 FROM tasks WHERE project_id = $1 AND user_id = $2 AND status IN ('TODO', 'DONE')",
       [projectId, userId],
     );
-    if (member.rowCount === 0) throw new HttpError(404, 'Projet introuvable');
+    if (member.rowCount === 0) throw new HttpError(404, 'Project not found');
   }
 
   return { project: withProgress(project, userId), isOwner };
@@ -60,13 +60,13 @@ async function getAccess(projectId, userId) {
 
 async function assertOwner(projectId, userId) {
   const access = await getAccess(projectId, userId);
-  if (!access.isOwner) throw new HttpError(403, 'Seul le propriétaire du projet peut faire cette action');
+  if (!access.isOwner) throw new HttpError(403, 'Only the project owner can do this');
   return access;
 }
 
 async function findUserByEmail(email) {
   const { rows } = await query('SELECT id FROM users WHERE email = $1', [email.trim().toLowerCase()]);
-  if (!rows[0]) throw new HttpError(404, 'Aucun utilisateur avec cet email');
+  if (!rows[0]) throw new HttpError(404, 'No user with this email');
   return rows[0].id;
 }
 
@@ -155,7 +155,7 @@ export async function proposeTask(projectId, userId, data, assigneeEmail) {
 export async function suggestTask(projectId, userId, data) {
   const { isOwner } = await getAccess(projectId, userId);
   if (isOwner) {
-    throw new HttpError(400, 'Le propriétaire propose directement des tâches (POST /api/projects/{id}/tasks)');
+    throw new HttpError(400, 'The owner proposes tasks directly (POST /api/projects/{id}/tasks)');
   }
 
   const { rows } = await query(
@@ -172,8 +172,8 @@ export async function suggestTask(projectId, userId, data) {
 async function getPendingSuggestion(projectId, taskId, userId) {
   await assertOwner(projectId, userId);
   const { rows } = await query('SELECT status FROM tasks WHERE id = $1 AND project_id = $2', [taskId, projectId]);
-  if (!rows[0]) throw new HttpError(404, 'Suggestion introuvable');
-  if (rows[0].status !== 'SUGGESTED') throw new HttpError(400, "Cette tâche n'est pas une suggestion en attente");
+  if (!rows[0]) throw new HttpError(404, 'Suggestion not found');
+  if (rows[0].status !== 'SUGGESTED') throw new HttpError(400, 'This task is not a pending suggestion');
 }
 
 /**

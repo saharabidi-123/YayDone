@@ -18,7 +18,7 @@ export async function register({ name, email, password }) {
   const normalizedEmail = email.trim().toLowerCase();
 
   const existing = await query('SELECT 1 FROM users WHERE email = $1', [normalizedEmail]);
-  if (existing.rowCount > 0) throw new HttpError(409, 'Un compte existe déjà avec cet email');
+  if (existing.rowCount > 0) throw new HttpError(409, 'An account already exists with this email');
 
   // Le mot de passe n'est jamais stocké en clair : seulement son empreinte bcrypt.
   const passwordHash = await bcrypt.hash(password, 10);
@@ -40,7 +40,7 @@ export async function login({ email, password }) {
   // Même message que l'email ou le mot de passe soit faux : on ne révèle pas
   // si un compte existe pour cet email.
   if (!found || !(await bcrypt.compare(password, found.password_hash))) {
-    throw new HttpError(401, 'Email ou mot de passe incorrect');
+    throw new HttpError(401, 'Incorrect email or password');
   }
 
   const { password_hash, ...user } = found;
@@ -49,7 +49,7 @@ export async function login({ email, password }) {
 
 export async function getUserById(id) {
   const { rows } = await query(`SELECT ${PUBLIC_FIELDS} FROM users WHERE id = $1`, [id]);
-  if (!rows[0]) throw new HttpError(404, 'Utilisateur introuvable');
+  if (!rows[0]) throw new HttpError(404, 'User not found');
   return rows[0];
 }
 
@@ -58,6 +58,6 @@ export function verifyToken(token) {
   try {
     return jwt.verify(token, env.jwt.secret);
   } catch {
-    throw new HttpError(401, 'Jeton invalide ou expiré');
+    throw new HttpError(401, 'Invalid or expired token');
   }
 }

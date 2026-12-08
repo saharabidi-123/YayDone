@@ -1,0 +1,329 @@
+/* =====================================================================
+   YayDone — design system global
+   Direction : « playful productivity » — papeterie joyeuse, couleurs chaudes,
+   ombres nettes décalées (pas de flou, pas de verre dépoli).
+   ===================================================================== */
+
+/* Polices intégrées au projet (fonctionnent hors ligne, dans Docker) */
+@use '@fontsource-variable/bricolage-grotesque';
+@use '@fontsource-variable/dm-sans';
+
+/* ---------------------------------------------------------------- tokens */
+:root {
+  /* Fonds */
+  --cream: #fff6e9;
+  --paper: #fffdf8;
+  --ink: #2b2340;
+  --ink-soft: #5d5470;
+  --ink-faint: #9a92a8;
+  --line: #2b2340;
+  --line-soft: #eadfcd;
+
+  /* Accents */
+  --coral: #ff7a59;
+  --coral-dark: #e85d3c;
+  --butter: #ffd66b;
+  --pink: #ffb8c9;
+  --lavender: #c8b6ff;
+  --mint: #a6e4cc;
+  --green: #3dbe7a;
+  --sky: #9fd3ff;
+
+  /* Sens */
+  --primary: var(--coral);
+  --danger: #e5484d;
+  --success: var(--green);
+  --priority-high: var(--coral);
+  --priority-medium: var(--butter);
+  --priority-low: var(--mint);
+
+  /* Typographie */
+  --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --font-body: 'DM Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Formes */
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --border: 2px solid var(--line);
+
+  /* Ombres « papier découpé » : décalées et nettes */
+  --shadow-sm: 2px 2px 0 var(--line);
+  --shadow: 4px 4px 0 var(--line);
+  --shadow-lg: 6px 6px 0 var(--line);
+
+  /* Mouvement */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
+}
+
+/* ---------------------------------------------------------------- base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+}
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 750;
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--butter);
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------- boutons */
+.btn {
+  --btn-bg: var(--paper);
+  --btn-fg: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 700 1rem/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration) var(--ease-bounce),
+    box-shadow var(--duration) var(--ease-out),
+    background var(--duration);
+
+  &:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow);
+  }
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--line);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  --btn-bg: var(--coral);
+  --btn-fg: var(--ink);
+}
+.btn-butter {
+  --btn-bg: var(--butter);
+}
+.btn-mint {
+  --btn-bg: var(--mint);
+}
+.btn-danger {
+  --btn-bg: var(--danger);
+  --btn-fg: #fff;
+}
+.btn-ghost {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  &:hover:not(:disabled) {
+    background: rgba(43, 35, 64, 0.06);
+    box-shadow: none;
+    transform: none;
+  }
+}
+.btn-lg {
+  padding: 1rem 1.75rem;
+  font-size: 1.1rem;
+}
+.btn-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.875rem;
+}
+.btn-icon {
+  padding: 0.5rem;
+  aspect-ratio: 1;
+}
+
+/* ---------------------------------------------------------------- cartes */
+.card {
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+/* ---------------------------------------------------------------- formulaires */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+
+  label {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .hint {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .error {
+    font-size: 0.85rem;
+    color: var(--danger);
+    font-weight: 600;
+  }
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font: 500 1rem var(--font-body);
+  transition:
+    box-shadow var(--duration),
+    transform var(--duration);
+
+  &::placeholder {
+    color: var(--ink-faint);
+  }
+  &:focus {
+    outline: none;
+    box-shadow: var(--shadow-sm);
+    transform: translate(-1px, -1px);
+  }
+  &.ng-invalid.ng-touched {
+    border-color: var(--danger);
+  }
+}
+
+.textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* ---------------------------------------------------------------- badges */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--chip-bg, var(--paper));
+  white-space: nowrap;
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--dot, var(--butter));
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- utilitaires */
+.muted {
+  color: var(--ink-soft);
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.highlight {
+  background: linear-gradient(transparent 55%, var(--butter) 55%, var(--butter) 90%, transparent 90%);
+  padding: 0 0.15em;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Blob organique décoratif (derrière le chat, les titres…) */
+.blob {
+  border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
+}
+
+/* ---------------------------------------------------------------- accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

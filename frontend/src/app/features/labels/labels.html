@@ -1,0 +1,76 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Your own way to sort things</p>
+      <h1>Labels</h1>
+      <p class="muted">No preset boxes to fill. Create only the labels that make sense to you.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <form class="card editor" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h3>{{ editing() ? 'Edit label' : 'New label' }}</h3>
+
+      @if (serverError()) {
+        <div class="form-error" role="alert">{{ serverError() }}</div>
+      }
+
+      <div class="field">
+        <label for="label-name">Name</label>
+        <input id="label-name" class="input" formControlName="name" placeholder="e.g. Gym, Thesis, Family" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="error">
+            @if (form.controls.name.hasError('required') || form.controls.name.hasError('blank')) { A name is required }
+            @else if (form.controls.name.hasError('minlength')) { At least 2 characters }
+            @else { At most 50 characters }
+          </span>
+        }
+      </div>
+
+      <fieldset class="field">
+        <legend>Color</legend>
+        <div class="palette">
+          @for (color of colors; track color) {
+            <label class="swatch" [style.background]="color" [attr.title]="color">
+              <input type="radio" formControlName="color" [value]="color" [attr.aria-label]="'Color ' + color" />
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="preview">
+        Preview:
+        <span class="chip" [style.--chip-bg]="form.controls.color.value">
+          {{ form.controls.name.value.trim() || 'My label' }}
+        </span>
+      </div>
+
+      <div class="buttons">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ editing() ? 'Save' : '+ Add label' }}
+        </button>
+        @if (editing()) {
+          <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        }
+      </div>
+    </form>
+
+    <div class="labels">
+      @for (c of categoryService.categories(); track c.id) {
+        <div class="label-card" [style.--c]="c.color" [class.is-editing]="editing()?.id === c.id">
+          <span class="tab" aria-hidden="true"></span>
+          <div class="label-text">
+            <strong>{{ c.name }}</strong>
+            <span>{{ c.taskCount }} {{ c.taskCount === 1 ? 'task' : 'tasks' }}</span>
+          </div>
+          <div class="label-actions">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="edit(c)" [attr.aria-label]="'Edit ' + c.name">✎</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="remove(c)" [attr.aria-label]="'Delete ' + c.name">🗑</button>
+          </div>
+        </div>
+      } @empty {
+        <yd-empty-state mood="curious" title="No labels yet" message="Labels are optional. Add one if it helps you sort things." />
+      }
+    </div>
+  </div>
+</div>

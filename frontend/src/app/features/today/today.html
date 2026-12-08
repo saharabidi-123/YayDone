@@ -1,0 +1,122 @@
+<div class="page">
+  <!-- Accueil : salutation + chat + message motivant -->
+  <section class="hello card">
+    <div class="hello-text">
+      <p class="eyebrow">{{ now | date: 'EEEE, MMMM d' }}</p>
+      <h1>{{ greeting() }}, <span class="highlight">{{ auth.firstName() }}</span>!</h1>
+      <p class="quote">“{{ message() }}”</p>
+      <div class="quick">
+        <a routerLink="/tasks/new" class="btn btn-primary">+ New task</a>
+        <a routerLink="/focus" class="btn btn-butter">🎧 Focus mode</a>
+      </div>
+    </div>
+    <button type="button" class="cat-btn" (click)="nextMessage()" aria-label="Another message">
+      <yd-cat [mood]="mood()" [size]="150" />
+    </button>
+  </section>
+
+  @if (taskService.overdue().length > 0) {
+    <div class="banner" role="status">
+      <span>🌱</span>
+      <p>
+        <strong>{{ taskService.overdue().length }} task(s) slipped a bit.</strong>
+        No guilt, it happens. Pick one, or move the date — both count.
+      </p>
+    </div>
+  }
+
+  <div class="grid">
+    <!-- Progression du jour -->
+    <section class="card progress">
+      <h2>Today's progress</h2>
+      <yd-progress-ring [value]="taskService.todayProgress()" [size]="170" color="var(--green)">
+        <div>
+          <strong class="big">{{ taskService.todayProgress() }}%</strong>
+          <span class="muted small">{{ taskService.todayDoneCount() }} / {{ taskService.todayTasks().length }} done</span>
+        </div>
+      </yd-progress-ring>
+      @if (taskService.todayTasks().length === 0) {
+        <p class="muted small center">Nothing is due today. Give a task a date of today to see it here.</p>
+      } @else if (taskService.todayProgress() === 100) {
+        <p class="center"><strong>All done! Go enjoy the little wins. 🎉</strong></p>
+      }
+    </section>
+
+    <!-- Une seule chose qui compte -->
+    <section class="card one-thing">
+      <h2>⭐ One thing that matters today</h2>
+      @if (taskService.pinnedTask(); as pinned) {
+        <yd-task-card
+          [task]="pinned"
+          [pinned]="true"
+          (toggle)="taskService.toggle($event)"
+          (pin)="taskService.togglePin($event)"
+          (remove)="actions.delete($event)"
+        />
+        <p class="muted small">If you only do this, today is a win.</p>
+      } @else {
+        <p class="muted">Pick the one task that would make today feel good. Tap a ☆ on any task.</p>
+        @for (t of pinCandidates(); track t.id) {
+          <button type="button" class="candidate" (click)="taskService.togglePin(t)">
+            <span>☆</span> {{ t.title }}
+          </button>
+        } @empty {
+          <a routerLink="/tasks/new" class="btn btn-sm">+ Add a task</a>
+        }
+      }
+    </section>
+  </div>
+
+  <!-- À faire aujourd'hui -->
+  <h2 class="section-title">
+    On your plate today <span class="count">{{ focusList().length }}</span>
+  </h2>
+  <div class="list">
+    @for (task of focusList(); track task.id) {
+      <yd-task-card
+        [task]="task"
+        [pinned]="taskService.isPinned(task)"
+        [canEdit]="!task.project || task.project.ownerId === task.userId"
+        [canDelete]="!task.project || task.project.ownerId === task.userId"
+        (toggle)="taskService.toggle($event)"
+        (pin)="taskService.togglePin($event)"
+        (remove)="actions.delete($event)"
+      />
+    } @empty {
+      <yd-empty-state mood="sleeping" [size]="110" title="A calm day" message="Nothing scheduled for today. Breathe. ☁️" />
+    }
+  </div>
+
+  <div class="grid bottom">
+    <!-- Prochainement -->
+    <section>
+      <h2 class="section-title">Coming up</h2>
+      <ul class="upcoming card">
+        @for (t of taskService.upcoming(); track t.id) {
+          <li>
+            <a [routerLink]="['/tasks', t.id]">{{ t.title }}</a>
+            <span class="chip">{{ t.dueDate | date: 'EEE d MMM' }}</span>
+          </li>
+        } @empty {
+          <li class="muted">Nothing planned ahead. Nice and light.</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Semaine -->
+    <section>
+      <h2 class="section-title">
+        This week <span class="count">{{ taskService.weekTotal() }} wins</span>
+      </h2>
+      <div class="week card" role="img" [attr.aria-label]="taskService.weekTotal() + ' tasks done in the last 7 days'">
+        @for (d of taskService.week(); track d.key) {
+          <div class="day" [class.is-today]="d.isToday">
+            <span class="bar-value">{{ d.count || '' }}</span>
+            <div class="bar" [style.height.%]="(d.count / weekMax()) * 100"></div>
+            <span class="day-label">{{ d.label }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

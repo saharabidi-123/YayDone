@@ -1,0 +1,95 @@
+<div class="landing">
+  <nav class="nav">
+    <a routerLink="/" class="brand">
+      <yd-cat mood="happy" [size]="42" />
+      <span>YayDone</span>
+    </a>
+    <div class="nav-links">
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/today" class="btn btn-primary btn-sm">Open my day →</a>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost btn-sm">Log in</a>
+        <a routerLink="/signup" class="btn btn-primary btn-sm">Sign up</a>
+      }
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-text">
+      <span class="sticker">✨ the stress-free to-do list</span>
+      <h1>Get things done.<br /><span class="highlight">Enjoy the little wins.</span></h1>
+      <p class="lead">
+        YayDone is a cozy little to-do list with a cat who cheers you on. Plan your day, focus for a while,
+        tick things off — and feel good about it.
+      </p>
+      <div class="cta">
+        <a [routerLink]="auth.isLoggedIn() ? '/today' : '/signup'" class="btn btn-primary btn-lg">Let's get started!</a>
+        @if (!auth.isLoggedIn()) {
+          <a routerLink="/login" class="btn btn-lg">I have an account</a>
+        }
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="blob hero-blob" aria-hidden="true"></div>
+      <yd-cat class="hero-cat" mood="happy" [size]="280" />
+      <span class="float f1" aria-hidden="true">✅</span>
+      <span class="float f2" aria-hidden="true">🎉</span>
+      <span class="float f3" aria-hidden="true">⭐</span>
+    </div>
+  </header>
+
+  <!-- Démo interactive -->
+  <section class="demo-section">
+    <div class="demo card">
+      <div class="demo-list">
+        <p class="eyebrow">Try it — tick a task</p>
+        <h2>Today</h2>
+        @for (t of demo(); track t.id) {
+          <button type="button" class="demo-task" [class.done]="t.done" [attr.aria-pressed]="t.done" (click)="toggleDemo(t.id)">
+            <span class="box">@if (t.done) { ✓ }</span>
+            <span class="label">{{ t.title }}</span>
+          </button>
+        }
+      </div>
+      <div class="demo-side">
+        <yd-progress-ring [value]="demoProgress()" [size]="150" color="var(--green)">
+          <strong class="pct">{{ demoProgress() }}%</strong>
+        </yd-progress-ring>
+        <yd-cat [mood]="demoMood()" [size]="110" />
+        <p class="demo-msg">
+          @if (demoProgress() === 100) { All done! Yay! 🎉 } @else { Small steps still count. }
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fonctionnalités -->
+  <section class="features">
+    <h2>Everything you need. <span class="muted">Nothing that stresses you.</span></h2>
+    <div class="feature-grid">
+      @for (f of features; track f.title) {
+        <article class="feature card" [style.--f]="f.color">
+          <div class="feature-cat"><yd-cat [mood]="f.mood" [size]="90" /></div>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- Appel final -->
+  <section class="final card">
+    <yd-cat mood="encouraging" [size]="120" />
+    <div>
+      <h2>Ready for your first little win?</h2>
+      <p>It takes 30 seconds to start. The cat is already waiting.</p>
+    </div>
+    <a [routerLink]="auth.isLoggedIn() ? '/today' : '/signup'" class="btn btn-primary btn-lg">Let's get started!</a>
+  </section>
+
+  <footer class="footer">
+    <span>© {{ year }} YayDone — made with 💛 by Sahar Abidi (IGL3)</span>
+    <span class="muted">Angular · Node.js · PostgreSQL · Docker</span>
+  </footer>
+</div>

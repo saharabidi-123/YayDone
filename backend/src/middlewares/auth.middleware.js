@@ -10,7 +10,7 @@ export function requireAuth(req, res, next) {
   const [scheme, token] = header.split(' ');
 
   if (scheme !== 'Bearer' || !token) {
-    throw new HttpError(401, 'Authentification requise');
+    throw new HttpError(401, 'Authentication required');
   }
 
   const payload = verifyToken(token);

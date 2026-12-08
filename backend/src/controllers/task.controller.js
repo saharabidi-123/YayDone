@@ -5,16 +5,16 @@ import { PRIORITIES, taskContentSchema, toTaskData } from '../validators/task.va
 /** Contenu d'une tâche + catégorie (pour les tâches personnelles). */
 const taskSchema = (isCreation) => ({
   ...taskContentSchema(isCreation),
-  categoryId: [rules.positiveInt('La catégorie')],
+  categoryId: [rules.positiveInt('Category')],
 });
 
-const idOf = (req) => parseId(req.params.id, 'Tâche introuvable');
+const idOf = (req) => parseId(req.params.id, 'Task not found');
 
 export async function list(req, res) {
   validate(req.query, {
-    status: [rules.oneOf('Le statut', ['TODO', 'DONE'])],
-    priority: [rules.oneOf('La priorité', PRIORITIES)],
-    categoryId: [rules.positiveInt('La catégorie')],
+    status: [rules.oneOf('Status', ['TODO', 'DONE'])],
+    priority: [rules.oneOf('Priority', PRIORITIES)],
+    categoryId: [rules.positiveInt('Category')],
   });
   const { status, priority, categoryId } = req.query;
   res.json(
@@ -48,14 +48,14 @@ export async function update(req, res) {
 export async function updateStatus(req, res) {
   const id = idOf(req);
   validate(req.body, {
-    status: [rules.required('Le statut'), rules.oneOf('Le statut', ['TODO', 'DONE', 'REFUSED'])],
+    status: [rules.required('Status'), rules.oneOf('Status', ['TODO', 'DONE', 'REFUSED'])],
   });
   res.json(await taskService.updateStatus(id, req.user.id, req.body.status));
 }
 
 export async function updateCategory(req, res) {
   const id = idOf(req);
-  validate(req.body ?? {}, { categoryId: [rules.positiveInt('La catégorie')] });
+  validate(req.body ?? {}, { categoryId: [rules.positiveInt('Category')] });
   const categoryId = req.body?.categoryId ? Number(req.body.categoryId) : null;
   res.json(await taskService.updateCategory(id, req.user.id, categoryId));
 }

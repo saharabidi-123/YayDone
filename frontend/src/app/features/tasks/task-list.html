@@ -1,0 +1,78 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Your to-do list</p>
+      <h1>Tasks</h1>
+    </div>
+    <a routerLink="/tasks/new" class="btn btn-primary">+ New task</a>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="Filter by status">
+      @for (t of tabs; track t.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.tab--active]="tab() === t.id"
+          [attr.aria-selected]="tab() === t.id"
+          (click)="tab.set(t.id)"
+        >
+          {{ t.label }} <span class="tab-count">{{ t.count() }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="filters">
+      <label class="sr-only" for="f-priority">Priority</label>
+      <select id="f-priority" class="select" [ngModel]="priority()" (ngModelChange)="priority.set($event)">
+        <option value="">All priorities</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+      </select>
+
+      <label class="sr-only" for="f-category">Label</label>
+      <select id="f-category" class="select" [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)">
+        <option value="">All labels</option>
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+
+      @if (hasFilters()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">Clear</button>
+      }
+    </div>
+  </div>
+
+  @if (taskService.loading() && !taskService.loaded()) {
+    <p class="loading">Fetching your tasks…</p>
+  } @else {
+    <div class="list">
+      @for (task of visible(); track task.id) {
+        <yd-task-card
+          [task]="task"
+          [pinned]="taskService.isPinned(task)"
+          [canEdit]="!task.project || task.project.ownerId === task.userId"
+          [canDelete]="!task.project || task.project.ownerId === task.userId"
+          (toggle)="taskService.toggle($event)"
+          (pin)="taskService.togglePin($event)"
+          (remove)="actions.delete($event)"
+        />
+      } @empty {
+        @if (hasFilters()) {
+          <yd-empty-state mood="curious" title="No match" message="No task fits these filters.">
+            <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
+          </yd-empty-state>
+        } @else if (tab() === 'done') {
+          <yd-empty-state mood="encouraging" title="No wins yet" message="Tick your first task and I'll throw a tiny party. 🎉" />
+        } @else {
+          <yd-empty-state mood="sleeping" title="All clear!" message="Nothing to do. Enjoy the calm ☁️ or add something new.">
+            <a routerLink="/tasks/new" class="btn btn-primary">+ New task</a>
+          </yd-empty-state>
+        }
+      }
+    </div>
+  }
+</div>

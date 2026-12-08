@@ -1,0 +1,99 @@
+<main class="guide">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">YayDone · design system</p>
+      <h1>Get things done.<br /><span class="highlight">Enjoy the little wins.</span></h1>
+      <p class="muted lead">Playful productivity: warm paper, bold ink, happy colors, and a cat who cheers for you.</p>
+      <p class="api" [class]="'api api--' + apiStatus()">
+        @switch (apiStatus()) {
+          @case ('ok') { ✅ API connected through the <code>/api</code> proxy }
+          @case ('error') { ⚠️ API unreachable — is <code>docker compose up</code> running? }
+          @default { ⏳ Checking the API… }
+        }
+      </p>
+    </div>
+    <div class="hero-cat">
+      <div class="blob hero-blob"></div>
+      <yd-cat mood="happy" [size]="260" />
+    </div>
+  </header>
+
+  <section>
+    <h2>Meet Yay 🐱</h2>
+    <div class="moods">
+      @for (mood of moods; track mood) {
+        <figure class="mood card">
+          <yd-cat [mood]="mood" [size]="130" />
+          <figcaption>{{ mood }}</figcaption>
+        </figure>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Colors</h2>
+    <div class="swatches">
+      @for (color of colors; track color.var) {
+        <div class="swatch">
+          <span class="swatch-color" [style.background]="'var(' + color.var + ')'"></span>
+          <strong>{{ color.name }}</strong>
+          <code>{{ color.var }}</code>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="two-cols">
+    <div>
+      <h2>Buttons</h2>
+      <div class="row">
+        <button class="btn btn-primary">Let's get started!</button>
+        <button class="btn btn-butter">Butter</button>
+        <button class="btn btn-mint">Mint</button>
+        <button class="btn">Default</button>
+        <button class="btn btn-ghost">Ghost</button>
+        <button class="btn btn-danger btn-sm">Delete</button>
+        <button class="btn" disabled>Disabled</button>
+      </div>
+
+      <h2>Chips</h2>
+      <div class="row">
+        <span class="chip"><span class="dot" style="--dot: var(--coral)"></span>High</span>
+        <span class="chip"><span class="dot" style="--dot: var(--butter)"></span>Medium</span>
+        <span class="chip"><span class="dot" style="--dot: var(--mint)"></span>Low</span>
+        <span class="chip" style="--chip-bg: var(--lavender)">Studies</span>
+        <span class="chip" style="--chip-bg: var(--pink)">Reading</span>
+      </div>
+    </div>
+
+    <form class="card" (submit)="$event.preventDefault()">
+      <h3>Form fields</h3>
+      <div class="field">
+        <label for="sg-title">Task title</label>
+        <input id="sg-title" class="input" placeholder="Water the plants 🌱" />
+        <span class="hint">3 to 150 characters</span>
+      </div>
+      <div class="field">
+        <label for="sg-priority">Priority</label>
+        <select id="sg-priority" class="select">
+          <option>Medium</option>
+          <option>High</option>
+          <option>Low</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sg-notes">Notes</label>
+        <textarea id="sg-notes" class="textarea" placeholder="Anything to remember?"></textarea>
+        <span class="error">Example error message</span>
+      </div>
+      <button class="btn btn-primary">Save task</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Typography</h2>
+    <h1>Display — Bricolage Grotesque</h1>
+    <h3>Heading 3 — little wins add up</h3>
+    <p>Body — DM Sans. Getting things done has never felt this good. Small steps still move you forward.</p>
+  </section>
+</main>

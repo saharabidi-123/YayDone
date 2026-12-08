@@ -1,0 +1,58 @@
+<div class="auth">
+  <aside class="auth-side" style="--side-bg: var(--butter)">
+    <div class="blob side-blob"></div>
+    <span class="sticker s1">✓ Water the plants</span>
+    <span class="sticker s2">✓ Call grandma</span>
+    <yd-cat class="side-cat" mood="idle" [size]="200" />
+    <h2>Welcome back, friend.</h2>
+    <p class="muted">Your little wins missed you. Let's pick up where you left off.</p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <a routerLink="/" class="logo">🐱 YayDone</a>
+      <h1>Log in</h1>
+      <p class="muted">Good to see you again.</p>
+
+      @if (serverError()) {
+        <div class="form-error" role="alert">{{ serverError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" class="input" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="error">
+              {{ form.controls.email.hasError('required') ? 'Email is required' : 'Enter a valid email' }}
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" />
+            <button type="button" class="btn btn-ghost btn-sm toggle-visibility" (click)="showPassword.set(!showPassword())">
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="error">Password is required</span>
+          }
+        </div>
+
+        <button class="btn btn-primary btn-lg submit" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Logging in…' : 'Log in' }}
+        </button>
+      </form>
+
+      <div class="demo">
+        <span>Just looking around? Try the demo account.</span>
+        <button type="button" class="btn btn-butter btn-sm" (click)="useDemo()">Fill in</button>
+      </div>
+
+      <p class="switch">New here? <a routerLink="/signup">Create an account</a></p>
+    </div>
+  </main>
+</div>

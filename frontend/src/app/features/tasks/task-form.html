@@ -1,0 +1,91 @@
+<div class="page narrow">
+  <a class="back" [routerLink]="isEdit() ? ['/tasks', id()] : '/tasks'">← Back</a>
+
+  @if (loadError()) {
+    <div class="form-error" role="alert">{{ loadError() }}</div>
+  } @else {
+    <div class="layout">
+      <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <p class="eyebrow">{{ isEdit() ? 'Edit task' : 'New task' }}</p>
+        <h1>{{ isEdit() ? 'Tweak it' : 'What needs doing?' }}</h1>
+
+        @if (serverError()) {
+          <div class="form-error" role="alert">{{ serverError() }}</div>
+        }
+
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" class="input input-big" formControlName="title" placeholder="Water the plants 🌱" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <span class="error">
+              @if (form.controls.title.hasError('required') || form.controls.title.hasError('blank')) { A title is required }
+              @else if (form.controls.title.hasError('minlength')) { At least 3 characters }
+              @else { At most 150 characters }
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="description">Notes <span class="muted">(optional)</span></label>
+          <textarea id="description" class="textarea" formControlName="description" placeholder="Anything to remember?"></textarea>
+          @if (form.controls.description.hasError('maxlength')) {
+            <span class="error">At most 1000 characters</span>
+          }
+        </div>
+
+        <fieldset class="field">
+          <legend>Priority</legend>
+          <div class="priorities">
+            @for (p of priorities; track p.value) {
+              <label class="priority" [attr.data-priority]="p.value">
+                <input type="radio" formControlName="priority" [value]="p.value" />
+                <span class="priority-box">
+                  <span class="dot"></span>
+                  <strong>{{ p.label }}</strong>
+                  <small>{{ p.hint }}</small>
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <div class="field">
+            <label for="dueDate">Due date <span class="muted">(optional)</span></label>
+            <input id="dueDate" class="input" type="date" formControlName="dueDate" />
+            @if (form.controls.dueDate.hasError('pastDate')) {
+              <span class="error">The due date can't be in the past</span>
+            }
+          </div>
+
+          @if (!isProjectTask()) {
+            <div class="field">
+              <label for="categoryId">Label <span class="muted">(optional)</span></label>
+              <select id="categoryId" class="select" formControlName="categoryId">
+                <option value="">No label</option>
+                @for (c of categories(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+              </select>
+              <a routerLink="/labels" class="hint">Manage your labels →</a>
+            </div>
+          }
+        </div>
+
+        <div class="buttons">
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add task' }}
+          </button>
+          <a [routerLink]="isEdit() ? ['/tasks', id()] : '/tasks'" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+
+      <aside class="side">
+        <yd-cat [mood]="form.controls.title.value.length > 2 ? 'happy' : 'curious'" [size]="150" />
+        <p class="tip">
+          <strong>Tiny tip:</strong> make it small enough to start in 5 minutes. Big tasks love being split. ✂️
+        </p>
+      </aside>
+    </div>
+  }
+</div>

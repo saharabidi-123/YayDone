@@ -62,7 +62,7 @@ async function findTask(id) {
 /** Renvoie la tâche si l'utilisateur a le droit de la voir, sinon 404 (on ne révèle pas son existence). */
 export async function getTask(id, userId) {
   const task = await findTask(id);
-  if (!task || !canView(task, userId)) throw new HttpError(404, 'Tâche introuvable');
+  if (!task || !canView(task, userId)) throw new HttpError(404, 'Task not found');
   return task;
 }
 
@@ -130,7 +130,7 @@ export async function updateTask(id, userId, data) {
     );
   } else {
     if (!isProjectOwner(task, userId)) {
-      throw new HttpError(403, 'Seul le propriétaire du projet peut modifier cette tâche');
+      throw new HttpError(403, 'Only the project owner can edit this task');
     }
     await query(
       `UPDATE tasks SET title = $1, description = $2, priority = $3, due_date = $4, updated_at = NOW()
@@ -146,10 +146,10 @@ export async function updateStatus(id, userId, newStatus) {
   const task = await getTask(id, userId);
 
   if (!isAssignee(task, userId)) {
-    throw new HttpError(403, 'Seule la personne qui réalise la tâche peut changer son statut');
+    throw new HttpError(403, 'Only the assignee can change the status of this task');
   }
   if (!TRANSITIONS[task.status]?.includes(newStatus)) {
-    throw new HttpError(400, `Changement de statut impossible : ${task.status} → ${newStatus}`);
+    throw new HttpError(400, `Status change not allowed: ${task.status} → ${newStatus}`);
   }
 
   // Le "::varchar" indique à PostgreSQL le type du paramètre $1, utilisé deux fois.
@@ -169,7 +169,7 @@ export async function updateCategory(id, userId, categoryId) {
   const task = await getTask(id, userId);
 
   if (!isAssignee(task, userId) || !['TODO', 'DONE'].includes(task.status)) {
-    throw new HttpError(403, 'Vous ne pouvez classer que les tâches de votre to-do list');
+    throw new HttpError(403, 'You can only categorize tasks in your own to-do list');
   }
   await assertCategoryOwned(categoryId, userId);
   await query('UPDATE tasks SET category_id = $1, updated_at = NOW() WHERE id = $2', [categoryId, id]);
@@ -188,6 +188,6 @@ export async function deleteTask(id, userId) {
     ? isProjectOwner(task, userId) || isOwnSuggestion(task, userId)
     : isAssignee(task, userId);
 
-  if (!allowed) throw new HttpError(403, 'Seul le propriétaire du projet peut supprimer cette tâche');
+  if (!allowed) throw new HttpError(403, 'Only the project owner can delete this task');
   await query('DELETE FROM tasks WHERE id = $1', [id]);
 }

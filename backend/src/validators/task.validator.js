@@ -10,12 +10,12 @@ export const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
  *                              à la modification si (pour corriger une tâche en retard).
  */
 export const taskContentSchema = (isCreation) => ({
-  title: [rules.required('Le titre'), rules.minLength('Le titre', 3), rules.maxLength('Le titre', 150)],
-  description: [rules.maxLength('La description', 1000)],
-  priority: [rules.oneOf('La priorité', PRIORITIES)],
+  title: [rules.required('Title'), rules.minLength('Title', 3), rules.maxLength('Title', 150)],
+  description: [rules.maxLength('Description', 1000)],
+  priority: [rules.oneOf('Priority', PRIORITIES)],
   dueDate: isCreation
-    ? [rules.date("L'échéance"), rules.notPast("L'échéance", today())]
-    : [rules.date("L'échéance")],
+    ? [rules.date('Due date'), rules.notPast('Due date', today())]
+    : [rules.date('Due date')],
 });
 
 /** Nettoie le corps de la requête : valeurs par défaut et champs vides → null. */

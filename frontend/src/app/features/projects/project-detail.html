@@ -1,0 +1,209 @@
+<div class="page">
+  <a class="back" routerLink="/projects">← All projects</a>
+
+  @if (loadError()) {
+    <yd-empty-state mood="curious" title="Can't open this project" [message]="loadError()!">
+      <a routerLink="/projects" class="btn">Back to projects</a>
+    </yd-empty-state>
+  } @else if (project(); as p) {
+    <!-- En-tête du projet -->
+    <section class="hero card">
+      <div class="hero-main">
+        <p class="eyebrow">{{ p.isOwner ? 'Your project' : 'Project by ' + p.ownerName }}</p>
+        <h1>{{ p.name }}</h1>
+        @if (p.description) {
+          <p class="desc">{{ p.description }}</p>
+        }
+        <div class="team">
+          <span class="chip" style="--chip-bg: var(--butter)">👑 {{ p.ownerName }}</span>
+          @for (name of team(); track name) {
+            <span class="chip">{{ name }}</span>
+          }
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="score">
+          <strong>{{ p.progress }}%</strong>
+          <span>{{ p.doneCount }} / {{ p.acceptedCount }} done</span>
+        </div>
+        <div class="bar"><span [style.width.%]="p.progress"></span></div>
+        @if (p.isOwner) {
+          <div class="owner-actions">
+            <a [routerLink]="['/projects', p.id, 'edit']" class="btn btn-sm">✎ Edit</a>
+            <button type="button" class="btn btn-sm btn-ghost" (click)="deleteProject()">🗑 Delete</button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Proposer (propriétaire) ou suggérer (membre) -->
+    @if (!showForm()) {
+      <button type="button" class="btn btn-primary add" (click)="openForm()">
+        {{ p.isOwner ? '📨 Propose a task' : '💡 Suggest an idea' }}
+      </button>
+    } @else {
+      <form class="card task-form" [formGroup]="taskForm" (ngSubmit)="submitTask()" novalidate>
+        <h3>{{ p.isOwner ? 'Propose a task' : 'Suggest an idea' }}</h3>
+        <p class="muted small">
+          {{ p.isOwner
+            ? 'The person receives it in their inbox and decides to accept it or not.'
+            : 'The owner can approve it and choose who does it.' }}
+        </p>
+
+        @if (formError()) {
+          <div class="form-error" role="alert">{{ formError() }}</div>
+        }
+
+        <div class="field">
+          <label for="pt-title">Title</label>
+          <input id="pt-title" class="input" formControlName="title" />
+          @if (taskForm.controls.title.touched && taskForm.controls.title.invalid) {
+            <span class="error">
+              @if (taskForm.controls.title.hasError('minlength')) { At least 3 characters }
+              @else if (taskForm.controls.title.hasError('maxlength')) { At most 150 characters }
+              @else { A title is required }
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="pt-desc">Notes <span class="muted">(optional)</span></label>
+          <textarea id="pt-desc" class="textarea" formControlName="description" rows="2"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pt-priority">Priority</label>
+            <select id="pt-priority" class="select" formControlName="priority">
+              @for (pr of priorities; track pr) {
+                <option [value]="pr">{{ pr.charAt(0) + pr.slice(1).toLowerCase() }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="pt-due">Due date <span class="muted">(optional)</span></label>
+            <input id="pt-due" class="input" type="date" formControlName="dueDate" />
+            @if (taskForm.controls.dueDate.hasError('pastDate')) {
+              <span class="error">The due date can't be in the past</span>
+            }
+          </div>
+        </div>
+
+        @if (p.isOwner) {
+          <div class="field">
+            <label for="pt-email">Send to (email)</label>
+            <div class="inline">
+              <input id="pt-email" class="input" type="email" formControlName="assigneeEmail" placeholder="friend@example.com" />
+              <button type="button" class="btn btn-sm btn-butter" (click)="assignToMe()">Me</button>
+            </div>
+            @if (taskForm.controls.assigneeEmail.touched && taskForm.controls.assigneeEmail.invalid) {
+              <span class="error">
+                @if (taskForm.controls.assigneeEmail.hasError('email')) { This email doesn't look right } @else { Who should do it? }
+              </span>
+            }
+          </div>
+        }
+
+        <div class="buttons">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Sending…' : p.isOwner ? 'Send proposal' : 'Suggest' }}
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    }
+
+    <!-- Idées des membres -->
+    @if (suggestions().length) {
+      <h2 class="section-title">💡 {{ p.isOwner ? 'Ideas from the team' : 'My ideas' }} <span class="count">{{ suggestions().length }}</span></h2>
+      <div class="list">
+        @for (t of suggestions(); track t.id) {
+          <div class="suggestion">
+            <yd-task-card [task]="t" mode="readonly" [showProject]="false">
+              @if (p.isOwner && approvingId() !== t.id) {
+                <button type="button" class="btn btn-mint btn-sm" (click)="startApprove(t)">Approve</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="reject(t)">Decline</button>
+              } @else if (!p.isOwner) {
+                <span class="chip">waiting for {{ p.ownerName }}</span>
+              }
+            </yd-task-card>
+            <p class="by muted small">suggested by {{ t.createdByName }}</p>
+            @if (approvingId() === t.id) {
+              <form class="approve" [formGroup]="approveForm" (ngSubmit)="approve(t)" novalidate>
+                <label for="ap-{{ t.id }}">Who will do it?</label>
+                <input id="ap-{{ t.id }}" class="input" type="email" formControlName="email" placeholder="email" />
+                <button type="submit" class="btn btn-mint btn-sm">Confirm</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="approvingId.set(null)">Cancel</button>
+                @if (approveEmail.touched && approveEmail.invalid) {
+                  <span class="error">A valid email is needed</span>
+                }
+              </form>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Tâches en cours -->
+    <h2 class="section-title">⏳ In progress <span class="count">{{ inProgress().length }}</span></h2>
+    <div class="list">
+      @for (t of inProgress(); track t.id) {
+        <ng-container [ngTemplateOutlet]="taskTpl" [ngTemplateOutletContext]="{ $implicit: t }" />
+      } @empty {
+        <p class="muted">Nothing in progress yet.</p>
+      }
+    </div>
+
+    @if (done().length) {
+      <h2 class="section-title">✅ Done <span class="count">{{ done().length }}</span></h2>
+      <div class="list">
+        @for (t of done(); track t.id) {
+          <ng-container [ngTemplateOutlet]="taskTpl" [ngTemplateOutletContext]="{ $implicit: t }" />
+        }
+      </div>
+    }
+
+    @if (p.isOwner && waiting().length) {
+      <h2 class="section-title">📨 Waiting for an answer <span class="count">{{ waiting().length }}</span></h2>
+      <div class="list">
+        @for (t of waiting(); track t.id) {
+          <ng-container [ngTemplateOutlet]="taskTpl" [ngTemplateOutletContext]="{ $implicit: t }" />
+        }
+      </div>
+    }
+
+    @if (p.isOwner && declined().length) {
+      <h2 class="section-title">🙅 Declined <span class="count">{{ declined().length }}</span></h2>
+      <div class="list faded">
+        @for (t of declined(); track t.id) {
+          <ng-container [ngTemplateOutlet]="taskTpl" [ngTemplateOutletContext]="{ $implicit: t }" />
+        }
+      </div>
+    }
+
+    <!-- Une tâche du projet : cochable si elle est à moi, sinon en lecture seule -->
+    <ng-template #taskTpl let-t>
+      @if (isMine(t) && (t.status === 'TODO' || t.status === 'DONE')) {
+        <yd-task-card
+          [task]="t"
+          [showProject]="false"
+          [pinned]="taskService.isPinned(t)"
+          [canEdit]="p.isOwner"
+          [canDelete]="p.isOwner"
+          (toggle)="toggle($event)"
+          (pin)="taskService.togglePin($event)"
+          (remove)="remove($event)"
+        />
+      } @else {
+        <yd-task-card [task]="t" mode="readonly" [showProject]="false">
+          @if (p.isOwner) {
+            <a class="icon-btn" [routerLink]="['/tasks', t.id, 'edit']" aria-label="Edit task" title="Edit">✎</a>
+            <button type="button" class="icon-btn" aria-label="Delete task" title="Delete" (click)="remove(t)">🗑</button>
+          }
+        </yd-task-card>
+      }
+    </ng-template>
+  } @else {
+    <p class="loading">Opening the project…</p>
+  }
+</div>

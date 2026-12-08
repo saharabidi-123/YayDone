@@ -1,0 +1,62 @@
+<div class="focus" [class.is-break]="phase() === 'break'">
+  <header class="head">
+    <p class="eyebrow">{{ phase() === 'work' ? 'Focus mode' : 'Break time' }}</p>
+    <h1>{{ phase() === 'work' ? 'One thing at a time.' : 'Breathe. You did great.' }}</h1>
+  </header>
+
+  <div class="stage">
+    <yd-progress-ring
+      [value]="progress()"
+      [size]="300"
+      [stroke]="20"
+      [color]="phase() === 'work' ? 'var(--coral)' : 'var(--mint)'"
+    >
+      <div class="inside">
+        <yd-cat [mood]="mood()" [size]="120" />
+        <strong class="clock" aria-live="polite">{{ clock() }}</strong>
+      </div>
+    </yd-progress-ring>
+  </div>
+
+  <div class="controls">
+    @if (running()) {
+      <button type="button" class="btn btn-lg" (click)="pause()">⏸ Pause</button>
+    } @else {
+      <button type="button" class="btn btn-primary btn-lg" (click)="start()">
+        ▶ {{ remaining() === (phase() === 'work' ? 1500 : 300) ? 'Start' : 'Resume' }}
+      </button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="reset()">↺ Reset</button>
+    <button type="button" class="btn btn-ghost" (click)="skip()">
+      {{ phase() === 'work' ? 'Take a break →' : 'Back to focus →' }}
+    </button>
+  </div>
+
+  @if (phase() === 'work') {
+    <section class="card working-on">
+      <label for="focus-task">Working on</label>
+      <select id="focus-task" class="select" [ngModel]="taskId() ?? ''" (ngModelChange)="selectTask($event)">
+        <option value="">Just focusing (no task)</option>
+        @for (t of taskService.todo(); track t.id) {
+          <option [value]="t.id">{{ t.title }}</option>
+        }
+      </select>
+      @if (task(); as t) {
+        <button type="button" class="btn btn-mint btn-sm" (click)="completeTask()">✓ Mark "{{ t.title }}" done</button>
+      }
+    </section>
+  } @else {
+    <section class="card break-card">
+      <p class="eyebrow">Break idea</p>
+      <p class="idea">{{ breakIdea() }}</p>
+    </section>
+  }
+
+  <p class="sessions muted">
+    @if (sessions() === 0) {
+      25 minutes of focus, 5 minutes of rest. Repeat if you feel like it.
+    } @else {
+      🍅 × {{ sessions() }} — {{ sessions() === 1 ? 'one session' : sessions() + ' sessions' }} done today. Lovely.
+    }
+  </p>
+</div>

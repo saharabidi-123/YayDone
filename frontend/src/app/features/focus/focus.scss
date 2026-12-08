@@ -1,0 +1,66 @@
+.focus {
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  transition: background 600ms var(--ease-out);
+
+  &.is-break {
+    background: color-mix(in srgb, var(--mint) 45%, transparent);
+  }
+}
+
+.head h1 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.inside {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+
+.clock {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.working-on {
+  width: 100%;
+  display: grid;
+  gap: 0.6rem;
+  text-align: left;
+
+  label {
+    font-weight: 700;
+  }
+}
+
+.break-card {
+  width: 100%;
+  background: var(--butter);
+
+  .idea {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin: 0.3rem 0 0;
+  }
+}
+
+.sessions {
+  margin: 0;
+}

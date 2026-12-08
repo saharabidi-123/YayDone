@@ -1,0 +1,162 @@
+@use '../../shared/styles/page';
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 1.5rem;
+  background: var(--sky);
+
+  h1 {
+    margin: 0.2rem 0 0.4rem;
+  }
+}
+
+.desc {
+  margin: 0 0 1rem;
+  max-width: 60ch;
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hero-side {
+  display: grid;
+  gap: 0.6rem;
+  align-content: center;
+}
+
+.score {
+  display: grid;
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+  span {
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+}
+
+.bar {
+  height: 16px;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--green);
+    border-right: var(--border);
+    transition: width 700ms var(--ease-out);
+  }
+}
+
+.owner-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.add {
+  margin-top: 1.25rem;
+}
+
+.task-form {
+  margin-top: 1.25rem;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.inline {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.suggestion {
+  display: grid;
+  gap: 0.3rem;
+
+  .by {
+    margin: 0 0 0 0.75rem;
+  }
+}
+
+.approve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.75rem;
+  padding: 0.75rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--mint);
+
+  label {
+    font-weight: 700;
+  }
+  .input {
+    flex: 1;
+    min-width: 180px;
+  }
+  .error {
+    width: 100%;
+  }
+}
+
+.faded {
+  opacity: 0.65;
+}
+
+// Boutons projetés dans <yd-task-card> : stylés par le parent
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line);
+    background: var(--cream);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero,
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

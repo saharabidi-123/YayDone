@@ -1,0 +1,91 @@
+<div class="page narrow">
+  <a class="back" routerLink="/tasks">← All tasks</a>
+
+  @if (error()) {
+    <div class="form-error" role="alert">{{ error() }}</div>
+  } @else if (task(); as t) {
+    <article class="detail card" [attr.data-priority]="t.priority">
+      <div class="head">
+        <div>
+          <span class="status" [attr.data-status]="t.status">{{ statusLabels[t.status] }}</span>
+          <h1 [class.done]="t.status === 'DONE'">{{ t.title }}</h1>
+        </div>
+        <yd-cat [mood]="mood()" [size]="120" />
+      </div>
+
+      @if (t.description) {
+        <p class="description">{{ t.description }}</p>
+      } @else {
+        <p class="description muted">No notes. Short and sweet.</p>
+      }
+
+      <dl class="facts">
+        <div>
+          <dt>Priority</dt>
+          <dd><span class="chip"><span class="dot prio"></span>{{ t.priority | titlecase }}</span></dd>
+        </div>
+        <div>
+          <dt>Due</dt>
+          <dd [class.late]="isOverdue()">
+            @if (t.dueDate) {
+              {{ t.dueDate | dueLabel }} <span class="muted">· {{ t.dueDate | date: 'EEE, MMM d' }}</span>
+            } @else {
+              <span class="muted">No due date</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Label</dt>
+          <dd>
+            @if (inMyList()) {
+              <select class="select select-sm" [ngModel]="t.category?.id ?? ''" (ngModelChange)="changeCategory($event)" aria-label="Label">
+                <option value="">No label</option>
+                @for (c of categories(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+              </select>
+            } @else if (t.category) {
+              <span class="chip" [style.--chip-bg]="t.category.color">{{ t.category.name }}</span>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </dd>
+        </div>
+        @if (t.project) {
+          <div>
+            <dt>Project</dt>
+            <dd><a [routerLink]="['/projects', t.project.id]">📁 {{ t.project.name }}</a></dd>
+          </div>
+          <div>
+            <dt>Assigned to</dt>
+            <dd>{{ t.assigneeName ?? 'Not assigned yet' }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Created by</dt>
+          <dd>{{ t.createdByName }} <span class="muted">· {{ t.createdAt | date: 'MMM d' }}</span></dd>
+        </div>
+        @if (t.completedAt) {
+          <div>
+            <dt>Done on</dt>
+            <dd>🎉 {{ t.completedAt | date: 'EEE, MMM d · HH:mm' }}</dd>
+          </div>
+        }
+      </dl>
+
+      <div class="buttons">
+        @if (inMyList()) {
+          <button type="button" class="btn" [class.btn-mint]="t.status !== 'DONE'" (click)="toggle()">
+            {{ t.status === 'DONE' ? '↩ Mark as not done' : '✓ Mark as done' }}
+          </button>
+        }
+        @if (canEdit()) {
+          <a class="btn btn-butter" [routerLink]="['/tasks', t.id, 'edit']">✎ Edit</a>
+          <button type="button" class="btn btn-ghost danger" (click)="remove()">Delete</button>
+        }
+      </div>
+    </article>
+  } @else {
+    <p class="loading">Loading…</p>
+  }
+</div>

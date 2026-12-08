@@ -1,0 +1,68 @@
+<article class="task" [class.task--done]="isDone()" [class.task--pinned]="pinned()" [attr.data-priority]="task().priority">
+  @if (mode() === 'todo') {
+    <button
+      type="button"
+      class="check"
+      [class.check--on]="isDone()"
+      [attr.aria-pressed]="isDone()"
+      [attr.aria-label]="(isDone() ? 'Mark as not done: ' : 'Mark as done: ') + task().title"
+      (click)="toggle.emit(task())"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    </button>
+  } @else {
+    <span class="priority-dot" aria-hidden="true"></span>
+  }
+
+  <div class="body">
+    <a class="title" [routerLink]="['/tasks', task().id]">{{ task().title }}</a>
+
+    <div class="meta">
+      @if (task().category; as category) {
+        <span class="chip" [style.--chip-bg]="category.color">{{ category.name }}</span>
+      }
+      <span class="chip chip-priority"><span class="dot"></span>{{ priorityLabel() }}</span>
+      @if (task().dueDate) {
+        <span class="due" [class.due--late]="isOverdue()">📅 {{ task().dueDate | dueLabel }}</span>
+      }
+      @if (showProject() && task().project; as project) {
+        <a class="project" [routerLink]="['/projects', project.id]">📁 {{ project.name }}</a>
+      }
+      @if (mode() === 'proposal') {
+        <span class="from">from <strong>{{ task().createdByName }}</strong></span>
+      }
+      @if (mode() === 'readonly') {
+        <span class="from">👤 {{ task().assigneeName ?? 'not assigned yet' }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="actions">
+    @switch (mode()) {
+      @case ('proposal') {
+        <button type="button" class="btn btn-mint btn-sm" (click)="accept.emit(task())">Accept</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="decline.emit(task())">Decline</button>
+      }
+      @case ('todo') {
+        @if (!isDone()) {
+          <button
+            type="button"
+            class="icon-btn star"
+            [class.star--on]="pinned()"
+            [attr.aria-label]="pinned() ? 'Unpin' : 'Pin as the one thing that matters today'"
+            [title]="pinned() ? 'Unpin' : 'Make it the one thing that matters today'"
+            (click)="pin.emit(task())"
+          >★</button>
+        }
+        @if (canEdit()) {
+          <a class="icon-btn" [routerLink]="['/tasks', task().id, 'edit']" aria-label="Edit task" title="Edit">✎</a>
+        }
+        @if (canDelete()) {
+          <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete task" title="Delete" (click)="remove.emit(task())">🗑</button>
+        }
+      }
+    }
+    <!-- actions supplémentaires fournies par le parent (ex. Approve / Reject) -->
+    <ng-content />
+  </div>
+</article>

@@ -2,11 +2,11 @@ import * as categoryService from '../services/category.service.js';
 import { validate, rules, parseId } from '../utils/validate.js';
 
 const categorySchema = {
-  name: [rules.required('Le nom'), rules.minLength('Le nom', 2), rules.maxLength('Le nom', 50)],
-  color: [rules.hexColor('La couleur')],
+  name: [rules.required('Name'), rules.minLength('Name', 2), rules.maxLength('Name', 50)],
+  color: [rules.hexColor('Color')],
 };
 
-const idOf = (req) => parseId(req.params.id, 'Catégorie introuvable');
+const idOf = (req) => parseId(req.params.id, 'Category not found');
 
 export async function list(req, res) {
   res.json(await categoryService.listCategories(req.user.id));

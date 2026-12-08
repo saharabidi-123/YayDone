@@ -3,17 +3,17 @@ import { validate, rules, parseId, optionalText } from '../utils/validate.js';
 import { taskContentSchema, toTaskData } from '../validators/task.validator.js';
 
 const projectSchema = {
-  name: [rules.required('Le nom'), rules.minLength('Le nom', 3), rules.maxLength('Le nom', 100)],
-  description: [rules.maxLength('La description', 1000)],
+  name: [rules.required('Name'), rules.minLength('Name', 3), rules.maxLength('Name', 100)],
+  description: [rules.maxLength('Description', 1000)],
 };
 
 const assigneeSchema = {
-  assigneeEmail: [rules.required("L'email du destinataire"), rules.email("L'email du destinataire")],
+  assigneeEmail: [rules.required('Assignee email'), rules.email('Assignee email')],
 };
 
 const toProjectData = (body) => ({ name: body.name.trim(), description: optionalText(body.description) });
-const projectIdOf = (req) => parseId(req.params.id, 'Projet introuvable');
-const taskIdOf = (req) => parseId(req.params.taskId, 'Suggestion introuvable');
+const projectIdOf = (req) => parseId(req.params.id, 'Project not found');
+const taskIdOf = (req) => parseId(req.params.taskId, 'Suggestion not found');
 
 export async function list(req, res) {
   res.json(await projectService.listProjects(req.user.id));
